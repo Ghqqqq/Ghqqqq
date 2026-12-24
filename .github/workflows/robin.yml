@@ -1,0 +1,43 @@
+name: Refresh Robin's seven days
+
+on:
+  schedule:
+    - cron: "23 0,6,12,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robin-perch
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Test the calendar and animation template
+        run: node --test .github/robin/calendar.test.mjs
+      - name: Read the public contribution calendar and recolor Robin's perch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          for delay in 0 5 15; do
+            sleep "$delay"
+            if node .github/robin/update.mjs; then exit 0; fi
+          done
+          exit 1
+      - name: Publish only if the image changed
+        run: |
+          if git diff --quiet -- robin-week.gif; then
+            echo "No new colors to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- robin-week.gif
+          git commit -m "Refresh Robin's seven-day perch"
+          git push origin HEAD:main
