@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { lastWeek, paint } from "./calendar.mjs";
+import { lastWeek, paint, poseForWeek } from "./calendar.mjs";
 
-const template = await readFile(new URL("./template.gif", import.meta.url));
+
 const dates = ["2026-12-27","2026-12-28","2026-12-29","2026-12-30",
   "2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04"];
 const levels = ["NONE","SECOND_QUARTILE","THIRD_QUARTILE","NONE","FOURTH_QUARTILE",
@@ -23,11 +23,22 @@ test("missing, duplicated or unrecognized dates cannot overwrite a good image", 
   for (const contributionDays of [
     days.slice(2), [...days,days[1]], days.map((d,i)=>i===4 ? {...d,contributionLevel:"UNKNOWN"} : d)
   ]) assert.throws(() => lastWeek([{contributionDays}], now));
-  assert.throws(() => paint(template, []));
-  assert.throws(() => paint(template.subarray(0,100), week));
+
 });
 
-test("only the seven independent palette entries may change", () => {
+test("four separate active days bring out the wink, even at the lowest level", () => {
+  const busy = [4, 4, 4, 0, 0, 0, 0].map(level => ({level}));
+  const steady = [1, 0, 1, 0, 1, 0, 1].map(level => ({level}));
+  assert.equal(poseForWeek(busy), "quiet");
+  assert.equal(poseForWeek(steady), "active");
+  assert.equal(poseForWeek(week), "active");
+});
+
+for(const mode of ["active","quiet"]) {
+const template = await readFile(new URL(`./${mode}.gif`, import.meta.url));
+test(mode + ": only the seven independent palette entries may change", () => {
+  assert.throws(() => paint(template, []));
+  assert.throws(() => paint(template.subarray(0,100), week));
   const before = Buffer.from(template);
   const first = paint(template, week);
   assert.deepEqual(template, before);
@@ -51,3 +62,4 @@ test("only the seven independent palette entries may change", () => {
   }
   assert.equal(altered.size,7);
 });
+}

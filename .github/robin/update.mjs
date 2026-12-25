@@ -1,5 +1,5 @@
 import { readFile, writeFile, rename } from "node:fs/promises";
-import { lastWeek, paint } from "./calendar.mjs";
+import { lastWeek, paint, poseForWeek } from "./calendar.mjs";
 
 const now = new Date();
 const token = process.env.GITHUB_TOKEN;
@@ -31,7 +31,9 @@ if (!response.ok) throw new Error(`GitHub GraphQL: HTTP ${response.status}`);
 const { data, errors } = await response.json();
 if (errors?.length) throw new Error(errors.map(e => e.message).join("; "));
 const week = lastWeek(data.user.contributionsCollection.contributionCalendar.weeks, now);
-const template = await readFile(new URL("./template.gif", import.meta.url));
+const pose = poseForWeek(week);
+const template = await readFile(new URL(`./${pose}.gif`, import.meta.url));
+console.log("Robin's mood:", pose);
 const gif = paint(template, week);
 const target = new URL("../../robin-week.gif", import.meta.url);
 console.log(week.map(({date,level}) => `${date}: ${level}`).join(" | "));

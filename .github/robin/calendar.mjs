@@ -21,6 +21,11 @@ export function lastWeek(weeks, now) {
   });
 }
 
+// Use the number of active days, not the volume on a single busy day.
+export function poseForWeek(week) {
+  return week.filter(day => day.level > 0).length >= 4 ? "active" : "quiet";
+}
+
 export function paint(template, week) {
   if (week.length !== 7) throw new Error("Expected seven days");
   if (template.toString("ascii", 0, 6) !== "GIF89a" || !(template[10] & 128) ||
