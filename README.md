@@ -2,6 +2,6 @@
 
 I'm a PhD student at ShanghaiTech University.
 
-I write [papers](https://ghqqqq.github.io/paper/publications/) and build [tools for Overleaf](https://github.com/Ghqqqq/codex-overleaf-link).
+I write [papers](https://ghqqqq.github.io/paper/publications/) and build [tools for writing them](https://github.com/Ghqqqq/codex-overleaf-link).
 
 I'm exploring agent swarms with [Fugato](https://github.com/Ghqqqq/fugato).
